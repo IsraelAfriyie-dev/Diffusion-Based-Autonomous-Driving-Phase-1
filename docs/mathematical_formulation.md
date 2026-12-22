@@ -37,8 +37,8 @@ Conceptually, with ego trajectory $`E`$, neighbor trajectories $`N_i`$, and vali
 ```math
 \begin{aligned}
 \mathcal{L} &= \lambda_{\mathrm{ego}}\mathcal{L}_{\mathrm{ego}}+\mathcal{L}_{\mathrm{neighbors}} \\
-\mathcal{L}_{\mathrm{ego}} &= \operatorname{mean}\!\left(\lVert\hat E-E\rVert_2^2\right) \\
-\mathcal{L}_{\mathrm{neighbors}} &= \operatorname{masked\_mean}_i\!\left(\lVert\hat N_i-N_i\rVert_2^2\right)
+\mathcal{L}_{\mathrm{ego}} &= \mathrm{mean}\!\left(\lVert\hat E-E\rVert_2^2\right) \\
+\mathcal{L}_{\mathrm{neighbors}} &= \mathrm{masked\_mean}_i\!\left(\lVert\hat N_i-N_i\rVert_2^2\right)
 \end{aligned}
 ```
 
@@ -48,7 +48,7 @@ The experiment used `alpha_planning_loss = 1` for the ego planning term. The exa
 Transformer attention computes relationships among feature tokens:
 
 ```math
-\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}}\right)V
+\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}}\right)V
 ```
 
 Here $`Q`$, $`K`$, and $`V`$ are learned projections of input features. Context-conditioned attention helps combine information about surrounding vehicles, map features and planned trajectories. An attention weight by itself is **not** a calibrated collision-risk probability.
