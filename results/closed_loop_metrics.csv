@@ -1,0 +1,3 @@
+scenario,simulation_completed,drivable_area_compliance,driving_direction_compliance,ego_is_comfortable,ego_is_making_progress,ego_progress_along_expert_route,no_ego_at_fault_collisions,speed_limit_compliance,time_to_collision_within_bound,reported_overall_score
+stationary,true,1,1,1,1,1,1,1,1,
+traversing_intersection,true,1,1,1,1,1,0,1,0,0
