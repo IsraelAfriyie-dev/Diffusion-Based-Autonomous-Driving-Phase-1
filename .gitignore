@@ -1,0 +1,23 @@
+# Data, models, checkpoints and caches
+*.pth
+*.pt
+*.ckpt
+*.db
+*.npz
+*.npy
+*.zip
+*.tar
+*.tar.gz
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+*.pyc
+training_log/
+nuplan/
+checkpoints/
+processed_*/
+.env
+*.key
+*.pem
+kaggle.json
+.DS_Store
