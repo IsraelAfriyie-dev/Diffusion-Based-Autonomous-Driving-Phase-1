@@ -1,0 +1,5 @@
+metric,epoch_5,epoch_100,unit
+mean_ADE,8.4528,4.6941,m
+mean_FDE,16.7356,10.1018,m
+median_ADE,4.5818,1.7903,m
+median_FDE,8.8063,4.1266,m
