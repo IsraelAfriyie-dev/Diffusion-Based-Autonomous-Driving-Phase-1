@@ -10,6 +10,22 @@ Phase 1 covers data preprocessing, distributed training, open-loop trajectory ev
 
 > **Code and data notice:** The original project's `setup.py` contains conflicting licensing metadata (`license="MIT"` and a non-commercial classifier), and no standalone LICENSE file was identified in the repository root. This repository does not redistribute the original source, nuPlan datasets or model checkpoints pending clarification of applicable terms.
 
+## Demonstrations
+
+Both animations show the epoch-100 model. Click either one to open the full-resolution MP4.
+
+### Open-loop evaluation (scenario 857)
+
+The planner's predicted trajectory compared against the recorded human expert, with speed, position error and acceleration over the 8 s horizon. For this scenario, ADE is 1.79 m and FDE is 5.27 m.
+
+[![Open-loop evaluation, scenario 857](media/open_loop_scenario_857.gif)](media/open_loop_scenario_857.mp4)
+
+### Closed-loop pilot (traversing intersection)
+
+The planner driving in nuPlan's closed-loop non-reactive setting, showing executed and planned trajectories. As reported under [Closed-loop pilot evaluation](#closed-loop-pilot-evaluation), this scenario **failed the at-fault collision and time-to-collision metrics**.
+
+[![Closed-loop pilot, traversing intersection](media/closed_loop_intersection.gif)](media/closed_loop_intersection.mp4)
+
 ## Baseline architecture
 
 A scene encoder conditions a diffusion Transformer trajectory decoder. The reproduced configuration used:
