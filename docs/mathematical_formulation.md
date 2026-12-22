@@ -7,67 +7,70 @@ Let `c` represent context: the ego vehicle's past motion, other road users' hist
 
 The goal is to learn a conditional distribution over plausible future trajectories:
 
-```text
-p_theta(X_future | c)
-```
+$
+p_\theta(X_{\mathrm{future}}\mid c)
+$
 
 A distribution can represent multiple maneuvers consistent with a road scene, unlike a single deterministic regressor.
 
 ## 2. Forward noise process
 The diffusion training process perturbs a clean expert trajectory `x_0` using Gaussian noise `epsilon` at a sampled noise level `t`:
 
-```text
-x_t = alpha(t) * x_0 + sigma(t) * epsilon
-epsilon ~ N(0, I)
-```
+$
+x_t = \alpha(t)x_0 + \sigma(t)\epsilon,\qquad \epsilon\sim\mathcal{N}(0,I)
+$
 
 At high noise, the model must recover more of the driving structure from context. The upstream training routine samples diffusion noise levels and constructs noisy trajectories; observed current states can remain unnoised as conditioning information.
 
 ## 3. Denoising network
 The conditional Diffusion Transformer predicts a clean future trajectory from the noisy trajectory, diffusion time and encoded driving context:
 
-```text
-x_hat_0 = f_theta(x_t, t, c)
-```
+$
+\hat{x}_0=f_\theta(x_t,t,c)
+$
 
 Our run used the upstream `x_start` prediction mode, which minimizes an error between `x_hat_0` and the expert target `x_0`. This is distinct from epsilon-prediction variants.
 
 ## 4. Supervised imitation loss
 Conceptually, with ego trajectory `E`, neighbor trajectories `N_i`, and validity mask `m_i`, the loss is of the form:
 
-```text
-L = lambda_ego * L_ego + L_neighbors
-L_ego = mean(||E_hat - E||_2^2)
-L_neighbors = masked_mean_i(||N_hat_i - N_i||_2^2)
-```
+$
+\begin{aligned}
+\mathcal{L} &= \lambda_{\mathrm{ego}}\mathcal{L}_{\mathrm{ego}}+\mathcal{L}_{\mathrm{neighbors}} \\
+\mathcal{L}_{\mathrm{ego}} &= \operatorname{mean}\!\left(\lVert\hat E-E\rVert_2^2\right) \\
+\mathcal{L}_{\mathrm{neighbors}} &= \operatorname{masked\_mean}_i\!\left(\lVert\hat N_i-N_i\rVert_2^2\right)
+\end{aligned}
+$
 
 The experiment used `alpha_planning_loss = 1` for the ego planning term. The exact axes of averaging and the masking/normalization implementation are defined by the original authors' code. This formulation is explanatory rather than an exact line-by-line reproduction.
 
 ## 5. Self-attention
 Transformer attention computes relationships among feature tokens:
 
-```text
-Attention(Q,K,V) = softmax(Q K^T / sqrt(d_k)) V
-```
+$
+\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}}\right)V
+$
 
 Here `Q`, `K`, and `V` are learned projections of input features. Context-conditioned attention helps combine information about surrounding vehicles, map features and planned trajectories. An attention weight by itself is **not** a calibrated collision-risk probability.
 
 ## 6. Normalization
 Each applicable continuous feature is normalized using the upstream configuration's feature-wise means and standard deviations:
 
-```text
-z = (x - mu) / sigma
-```
+$
+z=\frac{x-\mu}{\sigma}
+$
 
 Generated positions must be interpreted in the correctly restored physical coordinate frame when evaluating errors in meters.
 
 ## 7. Evaluation measures
 For an ego trajectory with `T = 80` predicted future positions, ground truth `p_t`, and estimate `p_hat_t`:
 
-```text
-ADE = (1/T) * sum_{t=1..T} ||p_hat_t - p_t||_2
-FDE = ||p_hat_T - p_T||_2
-```
+$
+\begin{aligned}
+\mathrm{ADE} &= \frac{1}{T}\sum_{t=1}^{T}\lVert\hat p_t-p_t\rVert_2 \\
+\mathrm{FDE} &= \lVert\hat p_T-p_T\rVert_2
+\end{aligned}
+$
 
 The results summarize these per-scenario quantities across the held-out dataset. The epoch-100 mean ADE was **4.6941 m** and mean FDE was **10.1018 m**.
 
